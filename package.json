@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "articles:validate": "node scripts/validate-articles.mjs",
+    "seo:check": "node scripts/check-seo.mjs",
     "deploy:vps": "bash scripts/deploy-vps.sh"
   },
   "engines": {
