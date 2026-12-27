@@ -104,7 +104,10 @@ export default function Footer() {
         <div className="footer-bottom">
           <p>Optik Zulfa 2 · Sukasari, Serang Baru, Bekasi.</p>
           <div className="footer-bottom-meta">
-            <span>Paket mulai Rp150.000 · Periksa mata gratis</span>
+            <span>Paket mulai Rp150.000</span>
+            <Link href="/periksa-mata-gratis" className="footer-admin-link">
+              Periksa Mata Gratis
+            </Link>
             <Link href="/artikel" className="footer-admin-link">
               Artikel
             </Link>

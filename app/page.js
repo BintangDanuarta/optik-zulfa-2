@@ -17,8 +17,8 @@ import { faqs } from "../data/store";
 
 export const metadata = pageMetadata(
   "/",
-  "Optik Zulfa 2 Serang Baru, Bekasi | Kacamata Mulai Rp150rb",
-  "Periksa mata gratis di Optik Zulfa 2, Serang Baru, Bekasi. Pilih paket bingkai dan lensa mulai Rp150.000 atau siapkan dokumen reimburse asuransi kantor."
+  "Optik Cikarang–Cibarusah | Optik Zulfa 2",
+  "Cari optik dekat Cikarang? Optik Zulfa 2 di jalur Cikarang–Cibarusah melayani periksa mata gratis, paket kacamata mulai Rp150.000, dan dokumen reimburse kantor."
 );
 
 export const dynamic = "force-dynamic";

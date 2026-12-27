@@ -19,7 +19,7 @@ repo fetch --quiet origin main
 sha=$(repo rev-parse FETCH_HEAD)
 repo merge-base --is-ancestor HEAD "$sha"
 mapfile -t ports < <(sed -nE 's#^\s*proxy_pass http://127\.0\.0\.1:(3001|3051);\s*$#\1#p' "$config")
-[[ ${#ports[@]} == 2 && ${ports[0]} == "${ports[1]}" ]] || { echo "Unexpected upstream"; exit 1; }
+[[ ${#ports[@]} == 1 ]] || { echo "Unexpected upstream"; exit 1; }
 old=${ports[0]}
 new=3051
 live=$app
@@ -73,7 +73,7 @@ for i in {1..30}; do
   sleep 1
 done
 [[ $(request "$url/api/health") == "$sha" ]]
-for path in / /koleksi /artikel /sitemap.xml /robots.txt; do
+for path in / /koleksi /artikel /periksa-mata-gratis /sitemap.xml /robots.txt; do
   [[ $(request -o /dev/null -w '%{http_code}' "$url$path") == 200 ]]
 done
 

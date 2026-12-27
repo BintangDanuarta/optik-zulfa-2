@@ -4,7 +4,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://optik-zulfa2.my.id
 
 export default async function sitemap() {
   const articles = await getAllArticles();
-  const paths = ["/", "/artikel", "/jelajah-3d", "/promo-150rb", "/asuransi-pt", "/kopkar", "/koleksi"];
+  const paths = ["/", "/artikel", "/jelajah-3d", "/promo-150rb", "/periksa-mata-gratis", "/asuransi-pt", "/kopkar", "/koleksi"];
   return [
     ...paths.map((path) => ({ url: new URL(path, SITE_URL).href })),
     ...articles.map((article) => ({

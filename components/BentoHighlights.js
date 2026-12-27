@@ -85,6 +85,9 @@ export default function BentoHighlights() {
               >
                 Jadwalkan Periksa
               </a>
+              <Link href="/periksa-mata-gratis" className="text-link-light">
+                Info periksa mata gratis
+              </Link>
             </div>
           </BentoInteractiveCard>
 

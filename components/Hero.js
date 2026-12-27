@@ -38,15 +38,15 @@ export default function Hero() {
           id="hero-heading"
           style={reduced ? undefined : { y: titleY, opacity: titleOpacity }}
         >
-          <span>Kacamata lengkap,</span>{" "}
-          <span>mulai Rp150.000.</span>
+          <span>Optik dekat Cikarang</span>{" "}
+          <span>Kacamata dari Rp150.000</span>
         </motion.h1>
 
         <div className="hero-grand-bottom">
           <p className="hero-grand-lead">
-            <strong className="hero-since">Sejak 2015</strong>, Optik Zulfa 2 melayani warga Serang Baru,
-            Bekasi. Periksa mata gratis, pilih bingkai dan lensa, lalu kami bantu siapkan berkas
-            reimburse kantor.
+            <strong className="hero-since">Sejak 2015</strong>, Optik Zulfa 2 melayani pelanggan di jalur
+            Cikarang–Cibarusah. Periksa mata gratis, pilih bingkai dan lensa, atau konsultasikan
+            dokumen reimburse kantor.
           </p>
           <div className="hero-actions">
             <motion.a

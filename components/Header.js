@@ -8,7 +8,7 @@ import { trackEvent } from "../lib/tracking";
 
 const NAV_LINKS = [
   { href: "/jelajah-3d", label: "Ruang 3D" },
-  { href: "/#tes-mata", label: "Tes Mata" },
+  { href: "/periksa-mata-gratis", label: "Periksa Mata" },
   { href: "/asuransi-pt", label: "Asuransi PT" },
   { href: "/#koleksi", label: "Koleksi" },
   { href: "/artikel", label: "Artikel" },

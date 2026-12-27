@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata = pageMetadata(
   "/promo-150rb",
   "Paket Kacamata Mulai Rp150.000",
-  "Dapatkan bingkai dan lensa standar mulai Rp150.000 termasuk periksa mata gratis di Serang Baru, Bekasi. Bandingkan pilihan lensa dan harga paket.",
+  "Dapatkan bingkai dan lensa standar mulai Rp150.000 termasuk periksa mata gratis di jalur Cikarang–Cibarusah. Bandingkan pilihan lensa dan harga paket.",
   "/images/store/hero-etalase.webp"
 );
 
@@ -32,7 +32,8 @@ export default async function Promo150Page() {
             <div style={{ display: "grid", gap: 18 }}>
               <h1 id="promo-hero-heading">Frame &amp; lensa mulai Rp150.000.</h1>
               <p style={{ color: "#4b5563", fontSize: "1.0625rem", maxWidth: "48ch" }}>
-                Periksa mata gratis langsung di Optik Zulfa 2, pilih bingkai dari etalase utama,
+                <Link href="/periksa-mata-gratis" className="text-link">Periksa mata gratis</Link>{" "}
+                langsung di Optik Zulfa 2, pilih bingkai dari etalase utama,
                 atau tingkatkan ke lensa Blueray, Photocromic, dan Bluecromic sesuai kebutuhan.
               </p>
               <div className="hero-actions">

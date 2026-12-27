@@ -18,7 +18,7 @@ const xml = await get("/sitemap.xml");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url));
 const paths = new Set(urls.map((url) => url.pathname));
 assert.equal(paths.size, urls.length, "Duplicate sitemap entry");
-for (const path of ["/", "/promo-150rb", "/koleksi", "/kopkar", "/asuransi-pt", "/jelajah-3d", "/artikel"]) {
+for (const path of ["/", "/promo-150rb", "/periksa-mata-gratis", "/koleksi", "/kopkar", "/asuransi-pt", "/jelajah-3d", "/artikel"]) {
   assert.ok(paths.has(path), path);
 }
 const titles = new Set();
