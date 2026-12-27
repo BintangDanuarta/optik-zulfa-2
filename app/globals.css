@@ -443,51 +443,6 @@ p {
   object-position: center center;
 }
 
-/* Keep the enlarged crop registered to the same point on the display case. */
-.hero-optic {
-  --cx: 81%;
-  --cy: 37%;
-  --radius: min(12vw, 19svh);
-  position: absolute;
-  inset: 0;
-  transform-origin: var(--cx) var(--cy);
-  pointer-events: none;
-}
-
-.hero-magnifier {
-  position: absolute;
-  inset: 0;
-  clip-path: circle(var(--radius) at var(--cx) var(--cy));
-}
-
-.hero-magnifier img {
-  transform: scale(1.32);
-  transform-origin: var(--cx) var(--cy);
-  filter: brightness(1.12);
-}
-
-.hero-optic::after {
-  content: "";
-  position: absolute;
-  left: var(--cx);
-  top: var(--cy);
-  transform: translate(-50%, -50%);
-  width: calc(2 * var(--radius));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  box-shadow: inset 3px 5px 12px #fff5, inset -4px -5px 8px #0002, 0 16px 38px #0003;
-  background: linear-gradient(135deg, #fff5, transparent 32%, transparent 76%, #fff3);
-}
-
-@media (max-width: 900px) {
-  .hero-optic {
-    --cx: 56%;
-    --cy: 32%;
-    --radius: min(25vw, 14svh);
-  }
-}
-
 .hero-scrim {
   position: absolute;
   inset: 0;
@@ -505,7 +460,6 @@ p {
   .hero-scrim {
     background: linear-gradient(#0d101599, #0d10159e 40%, #0d1015f0);
   }
-  .hero-optic { display: none; }
 }
 
 @media (max-width: 388px) {

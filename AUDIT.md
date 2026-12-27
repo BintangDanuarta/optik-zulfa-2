@@ -34,7 +34,7 @@ Pemeriksaan mencakup HTML publik, sitemap, robots.txt, kode aplikasi dan simulas
 
 | Pola | Penerapan atau pertimbangan |
 | --- | --- |
-| Parallax dan zoom | Foto etalase bergerak lebih lambat dari teks. Efek pembesaran lensa berubah saat scroll dan disembunyikan di layar pendek. Foto layanan dan artikel bergerak dalam bingkai. |
+| Parallax dan zoom | Foto etalase bergerak lebih lambat dari teks. Foto layanan dan artikel bergerak dalam bingkai. |
 | Reveal, mask dan stagger | Judul muncul per baris saat dibuka. Kartu masuk bertahap saat mencapai layar. |
 | Progress dan highlight | Garis atas menunjukkan progres baca. Kontrol tur menunjukkan sudut kamera aktif. |
 | Pinning dan pergerakan kamera | Tur layar penuh memakai panggung tetap. Pratinjau beranda bergerak dari pintu ke rak saat masuk layar dan menyerahkan kontrol setelah pengguna memilih sudut sendiri. |

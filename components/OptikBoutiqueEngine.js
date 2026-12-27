@@ -6,6 +6,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
@@ -342,13 +343,17 @@ function createWalnutWoodTexture() {
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#543a2a";
-  ctx.fillRect(0, 0, 512, 512);
-  for (let y = 0; y < 512; y += 3) {
-    const shade = Math.sin(y * 0.08) * 12 + ((y * 13) % 9) - 4;
-    ctx.fillStyle = `rgb(${82 + shade}, ${56 + Math.floor(shade * 0.7)}, ${41 + Math.floor(shade * 0.5)})`;
-    ctx.fillRect(0, y, 512, 3);
+  // Continuous growth rings with finer pores, shared by color, relief and gloss.
+  const grain = ctx.createImageData(512, 512);
+  for (let y = 0; y < 512; y++) {
+    for (let x = 0; x < 512; x++) {
+      const line = y + 6 * Math.sin(x * 0.013 + y * 0.022) + 2 * Math.sin(x * 0.04 + y * 0.08);
+      const pores = Math.sin(x * 17.3 + y * 81.7) * 43758.5453;
+      const tone = 13 * Math.sin(line * 0.16) + 6 * Math.sin(line * 1.2) + 10 * (pores - Math.floor(pores));
+      grain.data.set([91 + tone, 59 + tone * 0.78, 37 + tone * 0.6, 255], (y * 512 + x) * 4);
+    }
   }
+  ctx.putImageData(grain, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -771,23 +776,23 @@ export default function OptikBoutiqueEngine({
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.92;
+    renderer.toneMappingExposure = 0.83;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const bgColor = new THREE.Color(MOODS[0].bg);
     scene.background = bgColor;
-    scene.fog = new THREE.FogExp2(MOODS[0].fog, 0.009);
+    scene.fog = new THREE.FogExp2(MOODS[0].fog, 0.045);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.46;
+    scene.environmentIntensity = 0.32;
 
     const chapters = spaceData.chapters;
     const spots = spaceData.spots;
@@ -802,12 +807,65 @@ export default function OptikBoutiqueEngine({
       camera.position.set(...firstCam.eye);
     }
 
-    // Opsi 1 Post-Processing Pipeline: RenderPass -> UnrealBloomPass -> OutputPass
+    // Reuse opaque depth for contact shading without a second geometry pass.
     const composer = new EffectComposer(renderer);
     const renderPass = new RenderPass(scene, camera);
     const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), MOODS[0].bloom, 0.42, 1.18);
     const outputPass = new OutputPass();
     composer.addPass(renderPass);
+    for (const target of [composer.readBuffer, composer.writeBuffer]) {
+      target.depthTexture = new THREE.DepthTexture(target.width, target.height);
+    }
+    const contactPass = new ShaderPass({
+      defines: { DIRECTIONS: width < 700 ? 4 : 8 },
+      uniforms: {
+        tDiffuse: { value: null },
+        depthMap: { value: null },
+        clipPlanes: { value: new THREE.Vector2(camera.near, camera.far) },
+        projection: { value: new THREE.Vector2() },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+        }`,
+      fragmentShader: `
+        uniform sampler2D tDiffuse, depthMap;
+        uniform vec2 clipPlanes, projection;
+        varying vec2 vUv;
+        float distanceAt(vec2 uv) {
+          float depth = texture2D(depthMap, uv).x;
+          return clipPlanes.x * clipPlanes.y / mix(clipPlanes.y, clipPlanes.x, depth);
+        }
+        float horizon(float dz, float radius) {
+          return clamp(dz / length(vec2(dz, radius)), -1., 1.)
+            * (1. - smoothstep(.06, .32, abs(dz)));
+        }
+        void main() {
+          vec4 color = texture2D(tDiffuse, vUv);
+          float z = distanceAt(vUv);
+          float ao = 0.;
+          // Opposing horizons cancel on flat, sloping surfaces.
+          for (int i = 0; i < DIRECTIONS; ++i) {
+            float a = float(i) * 1.2;
+            float r = .012 + .072 * float(i) / float(DIRECTIONS);
+            vec2 d = vec2(cos(a), sin(a)) * projection * r / z;
+            float h = horizon(z - distanceAt(vUv + d), r)
+                    + horizon(z - distanceAt(vUv - d), r);
+            ao += max(h - .045, 0.);
+          }
+          color.rgb *= 1. - min(.54, ao * .84 / float(DIRECTIONS));
+          gl_FragColor = color;
+        }`,
+    });
+    function renderRoom() {
+      contactPass.uniforms.depthMap.value = composer.readBuffer.depthTexture;
+      const matrix = camera.projectionMatrix.elements;
+      contactPass.uniforms.projection.value.set(matrix[0] / 2, matrix[5] / 2);
+      composer.render();
+    }
+    composer.addPass(contactPass);
     composer.addPass(bloomPass);
     composer.addPass(outputPass);
 
@@ -850,7 +908,8 @@ export default function OptikBoutiqueEngine({
     keySun.shadow.camera.top = 5.2;
     keySun.shadow.camera.bottom = -5.2;
     keySun.shadow.bias = -0.0004;
-    keySun.shadow.normalBias = 0.02;
+    keySun.shadow.normalBias = 0.006;
+    keySun.shadow.radius = 2.5;
     scene.add(keySun);
 
     const mainSpot = new THREE.PointLight(0xffebd0, MOODS[0].spotInt, 8.2, 1.45);
@@ -913,8 +972,10 @@ export default function OptikBoutiqueEngine({
     const floorMat = new THREE.MeshStandardMaterial({
       map: floorMap,
       roughnessMap: floorRough,
-      roughness: 0.22,
-      metalness: 0.12,
+      bumpMap: floorRough,
+      bumpScale: 0.003,
+      roughness: 0.52,
+      metalness: 0.03,
       transparent: true,
       opacity: shouldPlayIntro ? 0 : 1,
     });
@@ -943,14 +1004,14 @@ export default function OptikBoutiqueEngine({
       wallPosterTex
     );
 
-    const wallMat = new THREE.MeshStandardMaterial({ map: plasterTex, roughness: 0.88 });
+    const wallMat = new THREE.MeshStandardMaterial({ map: plasterTex, bumpMap: plasterTex, bumpScale: 0.0018, roughness: 0.88 });
     const ceilingMat = new THREE.MeshStandardMaterial({
       color: 0xf4eee4,
       roughness: 0.9,
       transparent: true,
       opacity: shouldPlayIntro ? 0 : 1,
     });
-    const trayMat = new THREE.MeshStandardMaterial({ map: trayFabricTex, roughness: 0.8 });
+    const trayMat = new THREE.MeshStandardMaterial({ map: trayFabricTex, bumpMap: trayFabricTex, bumpScale: 0.0006, roughness: 0.8 });
     const displayPadMat = new THREE.MeshStandardMaterial({ color: 0xfaf7f2, roughness: 0.42 });
     const moldingMat = new THREE.MeshStandardMaterial({ color: 0xd0c6b7, roughness: 0.54 });
     const aluminumMat = new THREE.MeshStandardMaterial({ color: 0xc2cbd6, roughness: 0.2, metalness: 0.86 });
@@ -959,7 +1020,7 @@ export default function OptikBoutiqueEngine({
     const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xa60808, roughness: 0.28, metalness: 0.16 });
     const creamCabinetMat = new THREE.MeshStandardMaterial({ color: 0xe7dccb, roughness: 0.42 });
     const blueCabinetMat = new THREE.MeshStandardMaterial({ color: 0x1a6f94, roughness: 0.4 });
-    const walnutMat = new THREE.MeshStandardMaterial({ map: walnutTex, roughness: 0.36, metalness: 0.08 });
+    const walnutMat = new THREE.MeshStandardMaterial({ map: walnutTex, roughnessMap: walnutTex, bumpMap: walnutTex, bumpScale: 0.0025, roughness: 0.9, metalness: 0.02 });
     const bambooMat = new THREE.MeshStandardMaterial({ color: 0xc29b6b, roughness: 0.62 });
     const stripedFabricMat = new THREE.MeshStandardMaterial({
       map: stripedChairTex,
@@ -983,13 +1044,24 @@ export default function OptikBoutiqueEngine({
     const vitrineGlassMat = new THREE.MeshPhysicalMaterial({
       color: 0xeaf4ff,
       transparent: true,
-      opacity: 0.2,
-      roughness: 0.04,
+      depthWrite: false,
+      opacity: 0.085,
+      roughness: 0.14,
       metalness: 0.08,
-      reflectivity: 0.96,
+      ior: 1.5,
       clearcoat: 1,
-      clearcoatRoughness: 0.04,
+      clearcoatRoughness: 0.16,
     });
+    // Clear head-on, stronger reflections at grazing angles (Schlick falloff).
+    vitrineGlassMat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `float rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 5.0);
+         diffuseColor.a += 0.42 * rim;
+         outgoingLight = min(outgoingLight, vec3(1.8));
+         #include <opaque_fragment>`
+      );
+    };
     const fallbackMirrorMat = new THREE.MeshStandardMaterial({
       map: mirrorTex,
       roughness: 0.07,
@@ -1165,7 +1237,10 @@ export default function OptikBoutiqueEngine({
 
     const curtainTex = createCurtainTexture();
     disposableTextures.push(curtainTex);
-    const curtainMat = new THREE.MeshStandardMaterial({ map: curtainTex, roughness: 0.82 });
+    const curtainMat = new THREE.MeshStandardMaterial({ map: curtainTex, bumpMap: curtainTex, bumpScale: 0.001, roughness: 0.82 });
+    curtainMat.emissive.setHex(0xffad74);
+    curtainMat.emissiveMap = curtainTex;
+    curtainMat.emissiveIntensity = 0.12;
     const curtainRod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.05, 12), darkAnodizedMat);
     curtainRod.rotation.x = Math.PI / 2;
     curtainRod.position.set(-2.27, 2.42, -0.72);
@@ -1316,6 +1391,17 @@ export default function OptikBoutiqueEngine({
       propsGroup.add(can, bulb);
     });
 
+    // The central track head washes the display, falling off toward the corners.
+    const displayLight = new THREE.SpotLight(0xffe1b4, 4.6, 4, 0.63, 0.78, 2);
+    displayLight.position.set(-0.45, 2.51, -0.32);
+    displayLight.target.position.set(mainShowcase.x, 0.7, mainShowcase.z);
+    propsGroup.add(displayLight, displayLight.target);
+
+    const wallLight = new THREE.SpotLight(0xffd69f, 3.2, 3.2, 0.66, 0.92, 2);
+    wallLight.position.set(1.1, roomH - 0.04, 0.85);
+    wallLight.target.position.set(0.15, 2.18, 2.3);
+    ceilingGroup.add(wallLight, wallLight.target);
+
     const framePalette = [0x14171f, 0x6b3519, 0x1e3a8a, 0xa80909, 0x64748b, 0xa17c3a];
 
     // ETALASE SAMPING (beveled blue base against left curtain wall)
@@ -1439,15 +1525,31 @@ export default function OptikBoutiqueEngine({
 
     // ETALASE UTAMA (beveled cream cabinet + warm LED strip + crimson mirror + trial kit)
     const mainBase = new THREE.Mesh(
-      new RoundedBoxGeometry(mainShowcase.width, 0.56, mainShowcase.depth, 3, 0.016),
+      new RoundedBoxGeometry(mainShowcase.width, 0.5, mainShowcase.depth, 3, 0.016),
       creamCabinetMat
     );
-    mainBase.position.set(mainShowcase.x, 0.34, mainShowcase.z);
+    mainBase.position.set(mainShowcase.x, 0.37, mainShowcase.z);
     mainBase.castShadow = true;
     mainBase.receiveShadow = true;
     mainBase.userData.spotId = "etalase-utama";
     clickableMeshes.push(mainBase);
 
+    // Recessed toe kick and walnut reveals break up the uninterrupted laminate.
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(mainShowcase.width - 0.08, 0.08, mainShowcase.depth - 0.06),
+      darkAnodizedMat
+    );
+    plinth.position.set(mainShowcase.x, 0.085, mainShowcase.z);
+    mainShowcasePivot.content.add(plinth);
+    for (const y of [0.12, 0.585]) {
+      const trim = new THREE.Mesh(
+        new RoundedBoxGeometry(mainShowcase.width + 0.008, 0.045, mainShowcase.depth + 0.008, 2, 0.004),
+        walnutMat
+      );
+      trim.position.set(mainShowcase.x, y, mainShowcase.z);
+      trim.receiveShadow = true;
+      mainShowcasePivot.content.add(trim);
+    }
     const mainTray = new THREE.Mesh(
       new RoundedBoxGeometry(mainShowcase.width - 0.06, 0.04, mainShowcase.depth - 0.06, 2, 0.006),
       trayMat
@@ -1748,7 +1850,6 @@ export default function OptikBoutiqueEngine({
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       composer.setSize(w, h);
-      bloomPass.setSize(w, h);
     };
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
@@ -1762,6 +1863,7 @@ export default function OptikBoutiqueEngine({
     const pinVec = new THREE.Vector3();
     const cBgA = new THREE.Color();
     const cBgB = new THREE.Color();
+    const sunEnd = new THREE.Vector3();
     const cSunA = new THREE.Color();
     const cSunB = new THREE.Color();
 
@@ -1791,7 +1893,7 @@ export default function OptikBoutiqueEngine({
         }
         controls.enabled = false;
         controls.update();
-        composer.render();
+        renderRoom();
         return;
       }
 
@@ -1814,6 +1916,7 @@ export default function OptikBoutiqueEngine({
 
       cSunA.set(mA.sun);
       cSunB.set(mB.sun);
+      keySun.position.fromArray(mA.sunPos).lerp(sunEnd.fromArray(mB.sunPos), smoothT);
       keySun.color.copy(cSunA).lerp(cSunB, smoothT);
       keySun.intensity = THREE.MathUtils.lerp(mA.sunInt, mB.sunInt, smoothT);
       hemi.intensity = THREE.MathUtils.lerp(mA.hemiInt, mB.hemiInt, smoothT);
@@ -1916,7 +2019,7 @@ export default function OptikBoutiqueEngine({
         });
       }
 
-      composer.render();
+      renderRoom();
     };
 
     const visibility = new IntersectionObserver(([entry]) => {
@@ -1937,6 +2040,10 @@ export default function OptikBoutiqueEngine({
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
+      contactPass.dispose();
+      bloomPass.dispose();
+      outputPass.dispose();
+      keySun.shadow.dispose();
       composer.dispose();
       mirrorCubeRT.dispose();
       envRT.dispose();

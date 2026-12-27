@@ -23,8 +23,6 @@ export default function Hero() {
   });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "34%"]);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.16]);
-  const lensScale = useTransform(scrollYProgress, [0, 0.7], [1, 1.65]);
-  const lensOpacity = useTransform(scrollYProgress, [0, 0.22, 0.58], [1, 1, 0]);
   const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "-36%"]);
   const titleOpacity = useTransform(scrollYProgress, [0.42, 0.65], [1, 0]);
 
@@ -32,15 +30,6 @@ export default function Hero() {
     <section id="beranda" ref={heroRef} className="hero-grand" aria-labelledby="hero-heading">
       <motion.div className="hero-bg-media" style={reduced ? undefined : { y, scale }}>
         <Image {...photo} alt="Etalase kacamata Optik Zulfa 2 di Serang Baru, Bekasi" priority />
-        <motion.div
-          aria-hidden="true"
-          className="hero-optic"
-          style={reduced ? undefined : { scale: lensScale, opacity: lensOpacity }}
-        >
-          <div className="hero-magnifier">
-            <Image {...photo} alt="" loading="eager" />
-          </div>
-        </motion.div>
       </motion.div>
       <div className="hero-scrim" aria-hidden="true" />
 
