@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Install this reviewed copy outside the checkout. Never source scripts from Git as root.
+set -euo pipefail
+exec 9>/run/optik-zulfa2-deploy.lock
+flock -n 9 || exit 0
+
+app=optik-zulfa2
+dir=/home/ubuntu/optik-zulfa2-deploy
+config=/etc/nginx/sites-available/$app
+state=/etc/$app
+domain=optik-zulfa2.my.id
+repo() { runuser -u ubuntu -- git -C "$dir" "$@"; }
+request() { curl --noproxy '*' -fsS --max-time 10 "$@"; }
+
+[[ $(repo branch --show-current) == main ]]
+[[ $(repo remote get-url origin) == "https://github.com/BintangDanuarta/optik-zulfa-2.git" ]]
+[[ -z $(repo status --porcelain) ]] || { echo "Dirty checkout, stopping"; exit 1; }
+repo fetch --quiet origin main
+sha=$(repo rev-parse FETCH_HEAD)
+repo merge-base --is-ancestor HEAD "$sha"
+mapfile -t ports < <(sed -nE 's#^\s*proxy_pass http://127\.0\.0\.1:(3001|3051);\s*$#\1#p' "$config")
+[[ ${#ports[@]} == 2 && ${ports[0]} == "${ports[1]}" ]] || { echo "Unexpected upstream"; exit 1; }
+old=${ports[0]}
+new=3051
+live=$app
+candidate=$app-green
+if [[ $old == 3051 ]]; then
+  new=3001
+  live=$app-green
+  candidate=$app
+fi
+[[ $(docker port "$live" 3000/tcp) == "127.0.0.1:$old" ]]
+current=$(docker inspect -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$live")
+if [[ $current == "$sha" ]]; then
+  if [[ $(repo rev-parse HEAD) != "$sha" ]]; then repo merge --ff-only "$sha"; fi
+  exit 0
+fi
+
+echo "Building $sha for $new"
+[[ $(df -Pk /var/lib | awk 'NR == 2 {print $4}') -ge 4194304 ]]
+[[ -s $state/runtime.env && -d /var/lib/$app ]]
+repo archive "$sha" | docker build --label "org.opencontainers.image.revision=$sha" -t "$app:candidate" -
+if docker container inspect "$candidate" >/dev/null 2>&1; then
+  [[ $(docker inspect -f '{{.State.Running}}' "$candidate") == false ]]
+  docker rm "$candidate"
+fi
+
+switched=0
+started=0
+cleanup() {
+  local status=$?
+  trap - EXIT
+  if (( switched )); then
+    echo "Restoring previous upstream $old"
+    cp -p "$state/previous.conf" "$config.next"
+    mv "$config.next" "$config"
+    nginx -t
+    systemctl reload nginx
+  fi
+  if (( started )); then docker stop "$candidate"; fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM
+
+docker run -d --name "$candidate" --restart unless-stopped \
+  -p "127.0.0.1:$new:3000" -v "/var/lib/$app:/data" \
+  --env-file "$state/runtime.env" -e "RELEASE_SHA=$sha" "$app:candidate"
+started=1
+url="http://127.0.0.1:$new"
+for i in {1..30}; do
+  if [[ $(request "$url/api/health" 2>/dev/null) == "$sha" ]]; then break; fi
+  sleep 1
+done
+[[ $(request "$url/api/health") == "$sha" ]]
+for path in / /koleksi /artikel /sitemap.xml /robots.txt; do
+  [[ $(request -o /dev/null -w '%{http_code}' "$url$path") == 200 ]]
+done
+
+cp -p "$config" "$state/previous.conf"
+cp -p "$config" "$config.next"
+sed -i "s|proxy_pass http://127\.0\.0\.1:$old;|proxy_pass http://127.0.0.1:$new;|g" "$config.next"
+switched=1
+mv "$config.next" "$config"
+nginx -t
+systemctl reload nginx
+for i in {1..15}; do
+  if [[ $(request --resolve "$domain:443:127.0.0.1" "https://$domain/api/health" 2>/dev/null) == "$sha" ]]; then
+    repo merge --ff-only "$sha"
+    docker tag "$(docker inspect -f '{{.Image}}' "$live")" "$app:rollback-prev"
+    docker tag "$app:candidate" "$app:release"
+    trap - EXIT INT TERM
+    echo "Live $sha on $new"
+    sleep 10
+    docker stop "$live"
+    exit 0
+  fi
+  sleep 1
+done
+echo "Upstream verification failed"
+exit 1

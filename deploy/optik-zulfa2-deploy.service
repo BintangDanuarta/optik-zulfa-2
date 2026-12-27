@@ -1,0 +1,12 @@
+[Unit]
+Description=Deploy Optik Zulfa 2 main after a healthy build
+Wants=network-online.target
+After=network-online.target docker.service nginx.service
+Requires=docker.service nginx.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/optik-zulfa2-deploy
+TimeoutStartSec=20min
+UMask=0077
+Environment=GIT_TERMINAL_PROMPT=0

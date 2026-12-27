@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch Optik Zulfa 2 main on GitHub
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=60s
+AccuracySec=3s
+
+[Install]
+WantedBy=timers.target
