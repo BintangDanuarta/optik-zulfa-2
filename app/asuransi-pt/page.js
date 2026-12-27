@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/metadata";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "../../components/Header";
@@ -11,11 +12,12 @@ import { getFaqs } from "../../lib/site-store";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Reimburse Asuransi Perusahaan",
-  description:
-    "Layanan pembuatan kacamata dengan dokumen lengkap reimburse asuransi perusahaan (kwitansi resmi berstempel dan catatan hasil pemeriksaan mata) di Optik Zulfa 2, Serang Baru, Bekasi.",
-};
+export const metadata = pageMetadata(
+  "/asuransi-pt",
+  "Reimburse Kacamata Asuransi Perusahaan",
+  "Siapkan klaim kacamata kantor di Serang Baru, Bekasi. Bawa resep dokter atau periksa mata di toko untuk mendapatkan catatan ukuran dan kuitansi resmi.",
+  "/images/store/etalase-samping.webp"
+);
 
 export default async function AsuransiPtPage() {
   const faqList = await getFaqs();

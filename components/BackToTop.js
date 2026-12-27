@@ -39,7 +39,7 @@ export default function BackToTop() {
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.94 }}
           transition={{ duration: 0.24, ease: EASE }}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
         >
           <svg
             width="20"

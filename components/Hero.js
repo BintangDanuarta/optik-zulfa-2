@@ -2,61 +2,63 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { quickWhatsApp } from "../data/store";
 import { trackEvent } from "../lib/tracking";
 
-const EASE = [0.22, 1, 0.36, 1];
+const photo = {
+  src: "/images/store/hero-etalase.webp",
+  fill: true,
+  quality: 90,
+  sizes: "(max-aspect-ratio: 1/1) 130svh, 100vw",
+};
 
 export default function Hero() {
   const heroRef = useRef(null);
+  const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
-
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
-  const copyY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-  const copyOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.3]);
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "34%"]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.16]);
+  const lensScale = useTransform(scrollYProgress, [0, 0.7], [1, 1.65]);
+  const lensOpacity = useTransform(scrollYProgress, [0, 0.22, 0.58], [1, 1, 0]);
+  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "-36%"]);
+  const titleOpacity = useTransform(scrollYProgress, [0.42, 0.65], [1, 0]);
 
   return (
-    <section id="beranda" ref={heroRef} className="hero-grand hero-fullscreen" aria-labelledby="hero-heading">
-      <motion.div className="hero-bg-media" style={{ y: bgY, scale: bgScale }}>
-        <Image
-          src="/images/store/hero-etalase.webp"
-          alt="Etalase koleksi bingkai kacamata Optik Zulfa 2"
-          fill
-          priority
-          quality={90}
-          sizes="100vw"
-        />
+    <section id="beranda" ref={heroRef} className="hero-grand" aria-labelledby="hero-heading">
+      <motion.div className="hero-bg-media" style={reduced ? undefined : { y, scale }}>
+        <Image {...photo} alt="Etalase kacamata Optik Zulfa 2 di Serang Baru, Bekasi" priority />
+        <motion.div
+          aria-hidden="true"
+          className="hero-optic"
+          style={reduced ? undefined : { scale: lensScale, opacity: lensOpacity }}
+        >
+          <div className="hero-magnifier">
+            <Image {...photo} alt="" loading="eager" />
+          </div>
+        </motion.div>
       </motion.div>
       <div className="hero-scrim" aria-hidden="true" />
 
-      <motion.div className="container hero-grand-inner" style={{ y: copyY, opacity: copyOpacity }}>
+      <div className="container hero-grand-inner">
         <motion.h1
           id="hero-heading"
-          initial={{ opacity: 0, y: 34 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, ease: EASE }}
+          style={reduced ? undefined : { y: titleY, opacity: titleOpacity }}
         >
-          Penglihatan jernih, mulai Rp150.000.
+          <span>Kacamata lengkap,</span>{" "}
+          <span>mulai Rp150.000.</span>
         </motion.h1>
 
-        <motion.div
-          className="hero-grand-bottom"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.72, delay: 0.14, ease: EASE }}
-        >
+        <div className="hero-grand-bottom">
           <p className="hero-grand-lead">
-            <strong className="hero-since">Sejak 2015</strong> melayani periksa mata gratis di
-            tempat, pilihan lensa Blueray hingga Bluecromic, serta kelengkapan dokumen reimburse
-            asuransi perusahaan.
+            <strong className="hero-since">Sejak 2015</strong>, Optik Zulfa 2 melayani warga Serang Baru,
+            Bekasi. Periksa mata gratis, pilih bingkai dan lensa, lalu kami bantu siapkan berkas
+            reimburse kantor.
           </p>
-
           <div className="hero-actions">
             <motion.a
               href={quickWhatsApp.general}
@@ -73,8 +75,8 @@ export default function Hero() {
               Jelajahi Ruang 3D
             </Link>
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </section>
   );
 }

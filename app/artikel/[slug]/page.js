@@ -63,7 +63,7 @@ export async function generateMetadata({ params }) {
     : `${SITE_URL}${article.coverImage}`;
 
   return {
-    title: article.seoTitle || article.title,
+    title: { absolute: article.seoTitle || article.title },
     description: article.metaDescription || article.excerpt,
     keywords: article.keywords || article.tags,
     alternates: {

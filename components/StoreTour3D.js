@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useCallback, useRef, useState } from "react";
 import spaceData from "../data/store-space.json";
 import { quickWhatsApp } from "../data/store";
@@ -36,12 +36,26 @@ function getSpotDestination(ctaType) {
 
 export default function StoreTour3D() {
   const scrollProgressRef = useRef(0);
-  const pinRefs = useRef({});
   const [activeIdx, setActiveIdx] = useState(0);
+  const stageRef = useRef(null);
+  const nearStage = useInView(stageRef, { once: true, margin: "450px 0px" });
+  const reduced = useReducedMotion();
+  const manual = useRef(false);
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ["start end", "center center"],
+  });
+  useMotionValueEvent(scrollYProgress, "change", (progress) => {
+    if (reduced || manual.current) return;
+    scrollProgressRef.current = progress / (CHAPTERS.length - 1);
+    setActiveIdx(progress < 0.5 ? 0 : 1);
+  });
+  const pinRefs = useRef({});
   const [activeSpotId, setActiveSpotId] = useState(null);
   const [freeOrbit, setFreeOrbit] = useState(false);
 
   const selectChapter = useCallback((idx) => {
+    manual.current = true;
     setFreeOrbit(false);
     setActiveSpotId(null);
     setActiveIdx(idx);
@@ -50,6 +64,7 @@ export default function StoreTour3D() {
   }, []);
 
   const selectSpot = useCallback((spotId) => {
+    manual.current = true;
     setFreeOrbit(false);
     setActiveSpotId(spotId);
     const chapIdx = CHAPTERS.findIndex((c) => c.spotId === spotId);
@@ -81,6 +96,7 @@ export default function StoreTour3D() {
               aria-pressed={freeOrbit}
               onClick={() => {
                 setActiveSpotId(null);
+                manual.current = true;
                 setFreeOrbit((prev) => !prev);
               }}
             >
@@ -92,15 +108,15 @@ export default function StoreTour3D() {
           </div>
         </Reveal>
 
-        <div className="home3d-stage">
-          <OptikBoutiqueEngine
+        <div ref={stageRef} className="home3d-stage">
+          {nearStage && <OptikBoutiqueEngine
             scrollProgressRef={scrollProgressRef}
             activeSpotId={activeSpotId}
             freeOrbit={freeOrbit}
             playIntro={false}
             onSelectSpot={selectSpot}
             pinRefs={pinRefs}
-          />
+          />}
 
           {!freeOrbit && (
             <div className="fs3d-pins-layer">

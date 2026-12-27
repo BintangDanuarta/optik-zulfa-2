@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -53,14 +52,7 @@ export default function Header() {
       >
         <div className="header-inner">
           <Link className="brand-link" href="/" aria-label="Beranda Optik Zulfa 2">
-            <Image
-              src={overHero ? "/images/logo-optik-zulfa-2-white.png" : "/images/logo-optik-zulfa-2.png"}
-              alt="Logo Optik Zulfa 2"
-              width={136}
-              height={38}
-              className="brand-logo"
-              priority
-            />
+            <span className="brand-logo" aria-hidden="true" />
           </Link>
 
           <nav className="desktop-nav" aria-label="Navigasi utama">

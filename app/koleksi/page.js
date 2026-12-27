@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/metadata";
 import Link from "next/link";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -6,11 +7,12 @@ import VisitInfo from "../../components/VisitInfo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Koleksi Bingkai & Paket Lensa",
-  description:
-    "Telusuri koleksi bingkai dan paket lensa Rp150.000 hingga Rp500.000 di Optik Zulfa 2, Serang Baru, Bekasi.",
-};
+export const metadata = pageMetadata(
+  "/koleksi",
+  "Koleksi Bingkai dan Paket Lensa",
+  "Telusuri koleksi bingkai dan paket lensa Rp150.000 hingga Rp500.000 di Optik Zulfa 2, Serang Baru, Bekasi.",
+  "/images/store/etalase-utama.webp"
+);
 
 export default function CollectionPage() {
   return (

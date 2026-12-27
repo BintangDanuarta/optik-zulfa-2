@@ -68,7 +68,7 @@ export default function FullScreen3DTour() {
     introControlRef.current?.skip();
     const sec = sectionRefs.current[idx];
     if (sec) {
-      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      sec.scrollIntoView({ behavior: "auto", block: "start" });
     }
     trackEvent("tour_3d_chapter", { zone: CHAPTERS[idx]?.id });
   }, []);
@@ -81,7 +81,7 @@ export default function FullScreen3DTour() {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const sy = window.scrollY;
       const p = Math.max(0, Math.min(1, sy / maxScroll));
-      scrollProgressRef.current = p;
+
 
       if (sy > 24) {
         setHasScrolled(true);
@@ -92,6 +92,9 @@ export default function FullScreen3DTour() {
         setActiveSpotId(null);
       }
       const idx = Math.min(CHAPTERS.length - 1, Math.round(p * (CHAPTERS.length - 1)));
+      scrollProgressRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? idx / (CHAPTERS.length - 1)
+        : p;
       setActiveChapter((prev) => (prev === idx ? prev : idx));
     };
 
@@ -173,6 +176,7 @@ export default function FullScreen3DTour() {
       </div>
 
       <main className="fs3d-scroll-sections" aria-label="Tur ruang 3D Optik Zulfa 2">
+        <h1 className="sr-only">Tur 3D Optik Zulfa 2 di Serang Baru, Bekasi</h1>
         {CHAPTERS.map((chap, idx) => (
           <section
             key={chap.id}

@@ -762,7 +762,10 @@ export default function OptikBoutiqueEngine({
         powerPreference: "high-performance",
       });
     } catch {
-      queueMicrotask(() => setWebglError(true));
+      queueMicrotask(() => {
+        setWebglError(true);
+        onIntroState?.({ active: false, progress: 1, stage: "WebGL tidak tersedia" });
+      });
       return undefined;
     }
 
@@ -1837,6 +1840,10 @@ export default function OptikBoutiqueEngine({
 
       const { activeSpotId: spotId, freeOrbit: isOrbit } = stateRef.current;
       controls.enabled = isOrbit;
+      const touchAction = isOrbit ? "none" : "pan-y";
+      if (renderer.domElement.style.touchAction !== touchAction) {
+        renderer.domElement.style.touchAction = touchAction;
+      }
 
       if (isOrbit) {
         controls.update();
@@ -1912,9 +1919,17 @@ export default function OptikBoutiqueEngine({
       composer.render();
     };
 
-    frameId = window.requestAnimationFrame(animate);
+    const visibility = new IntersectionObserver(([entry]) => {
+      window.cancelAnimationFrame(frameId);
+      if (entry.isIntersecting) {
+        lastTime = performance.now();
+        frameId = window.requestAnimationFrame(animate);
+      }
+    });
+    visibility.observe(container);
 
     return () => {
+      visibility.disconnect();
       window.cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener("pointermove", onPointerMove);

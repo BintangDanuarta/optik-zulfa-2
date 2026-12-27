@@ -311,9 +311,16 @@ p {
 }
 
 .brand-logo {
-  height: 30px;
-  width: auto;
-  object-fit: contain;
+  display: block;
+  width: 108px;
+  aspect-ratio: 1780 / 294;
+  background: var(--brand);
+  mask: url("/images/logo-optik-zulfa-2-white.png") center / contain no-repeat;
+  transition: background-color 260ms ease;
+}
+
+.site-header-hero .brand-logo {
+  background: white;
 }
 
 .desktop-nav {
@@ -411,11 +418,11 @@ p {
   gap: 10px;
 }
 
-/* Band 1: Fullscreen Editorial Hero (100dvh, seamlessly underneath floating navbar) */
+/* Band 1: Fullscreen Editorial Hero (100svh, seamlessly underneath floating navbar) */
 .hero-grand {
   position: relative;
+  min-height: 100vh;
   min-height: 100svh;
-  min-height: 100dvh;
   display: flex;
   align-items: flex-end;
   background: var(--obsidian);
@@ -436,6 +443,51 @@ p {
   object-position: center center;
 }
 
+/* Keep the enlarged crop registered to the same point on the display case. */
+.hero-optic {
+  --cx: 81%;
+  --cy: 37%;
+  --radius: min(12vw, 19svh);
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--cx) var(--cy);
+  pointer-events: none;
+}
+
+.hero-magnifier {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(var(--radius) at var(--cx) var(--cy));
+}
+
+.hero-magnifier img {
+  transform: scale(1.32);
+  transform-origin: var(--cx) var(--cy);
+  filter: brightness(1.12);
+}
+
+.hero-optic::after {
+  content: "";
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  transform: translate(-50%, -50%);
+  width: calc(2 * var(--radius));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 3px 5px 12px #fff5, inset -4px -5px 8px #0002, 0 16px 38px #0003;
+  background: linear-gradient(135deg, #fff5, transparent 32%, transparent 76%, #fff3);
+}
+
+@media (max-width: 900px) {
+  .hero-optic {
+    --cx: 56%;
+    --cy: 32%;
+    --radius: min(25vw, 14svh);
+  }
+}
+
 .hero-scrim {
   position: absolute;
   inset: 0;
@@ -443,10 +495,21 @@ p {
   background: linear-gradient(
     180deg,
     rgba(13, 16, 21, 0.72) 0%,
-    rgba(13, 16, 21, 0.28) 32%,
-    rgba(13, 16, 21, 0.68) 62%,
+    rgba(13, 16, 21, 0.14) 32%,
+    rgba(13, 16, 21, 0.75) 62%,
     rgba(13, 16, 21, 0.94) 100%
   );
+}
+
+@media (max-height: 720px) {
+  .hero-scrim {
+    background: linear-gradient(#0d101599, #0d10159e 40%, #0d1015f0);
+  }
+  .hero-optic { display: none; }
+}
+
+@media (max-width: 388px) {
+  .hero-actions .btn { width: 100%; }
 }
 
 .hero-grand-inner {
@@ -460,7 +523,26 @@ p {
 
 .hero-grand h1 {
   color: #ffffff;
-  max-width: 15ch;
+  font-size: clamp(1.88rem, min(9.65vw, 8.8svh), 4.85rem);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.hero-grand h1 span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-grand h1 span {
+    animation: title-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .hero-grand h1 span + span { animation-delay: 85ms; }
+}
+
+@keyframes title-enter {
+  from { clip-path: inset(0 0 100%); transform: translateY(24px); }
+  to { clip-path: inset(0 0 -10%); transform: translateY(0); }
 }
 
 .hero-grand-bottom {
@@ -559,6 +641,17 @@ p {
 
 .bento-interactive:hover {
   box-shadow: 0 22px 44px -26px rgba(17, 20, 25, 0.28);
+}
+
+.parallax-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.parallax-layer {
+  position: absolute;
+  inset: -11% 0;
 }
 
 .bento-photo-inset img,
@@ -2492,6 +2585,23 @@ p {
   color: var(--ink);
 }
 
+/* Uncover the footer as it enters the viewport, with native scrolling. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-footer { overflow: clip; }
+    .site-footer > .container {
+      animation: uncover-footer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .site-footer:focus-within > .container { animation: none; }
+  }
+}
+@keyframes uncover-footer {
+  from { transform: translateY(-12%); }
+  to { transform: translateY(0); }
+}
+
 /* Footer */
 .site-footer {
   background: var(--obsidian);
@@ -2526,8 +2636,8 @@ p {
 }
 
 .footer-brand-logo {
-  height: 36px;
-  width: auto;
+  height: auto;
+  width: 142px;
   object-fit: contain;
   justify-self: start;
 }
@@ -2761,8 +2871,8 @@ p {
 }
 
 .madmin-banner-logo {
-  height: 36px;
-  width: auto;
+  height: auto;
+  width: 142px;
   object-fit: contain;
   justify-self: start;
 }
@@ -3653,7 +3763,7 @@ p {
   }
 
   .brand-logo {
-    height: 24px;
+    width: 92px;
   }
 
   .mobile-drawer {
@@ -3911,52 +4021,6 @@ p {
     grid-template-columns: 200px 1fr;
     align-items: start;
   }
-}
-
-/* Brand Splash Loading Screen */
-.oz-splash {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: var(--obsidian);
-  display: grid;
-  place-items: center;
-  padding: 24px;
-}
-
-.oz-splash-inner {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  width: min(100%, 260px);
-}
-
-.oz-splash-logo {
-  height: 44px;
-  width: auto;
-  object-fit: contain;
-}
-
-.oz-splash-track {
-  width: 100%;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  overflow: hidden;
-}
-
-.oz-splash-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--brand);
-}
-
-.oz-splash-caption {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--obsidian-muted);
-  letter-spacing: 0.01em;
 }
 
 /* Floating Back-to-Top Button */
@@ -4959,11 +5023,17 @@ p {
   }
 }
 
+@media (scripting: none) {
+  main [style*="opacity"] { opacity: 1 !important; transform: none !important; }
+  .home3d-stage, .scroll-progress-bar { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

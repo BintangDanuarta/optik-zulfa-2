@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/metadata";
 import Link from "next/link";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -9,31 +10,12 @@ export const dynamic = "force-dynamic";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://optik-zulfa2.my.id";
 
-export const metadata = {
-  title: "Artikel & Panduan Kacamata, Lensa, dan Reimburse",
-  description:
-    "Kumpulan artikel edukasi kesehatan mata, perbandingan lensa Blueray, Photocromic, Bluecromic, tips bingkai nyaman, dan panduan reimburse kacamata kantor dari Optik Zulfa 2.",
-  alternates: {
-    canonical: "/artikel",
-  },
-  openGraph: {
-    title: "Artikel & Panduan Kacamata | Optik Zulfa 2 Bekasi",
-    description:
-      "Baca panduan lengkap memilih lensa, merawat kesehatan mata harian, dan menyiapkan berkas reimburse asuransi perusahaan.",
-    type: "website",
-    locale: "id_ID",
-    url: "/artikel",
-    siteName: "Optik Zulfa 2",
-    images: [
-      {
-        url: "/images/articles/optometry-trial-minimal.jpg",
-        width: 1200,
-        height: 800,
-        alt: "Artikel edukasi kesehatan mata dan panduan lensa Optik Zulfa 2",
-      },
-    ],
-  },
-};
+export const metadata = pageMetadata(
+  "/artikel",
+  "Panduan Kacamata, Lensa, dan Reimburse",
+  "Baca tips memilih bingkai, membandingkan lensa, merawat kacamata, dan mengajukan reimburse kacamata kantor dari tim Optik Zulfa 2.",
+  "/images/articles/optometry-trial-minimal.jpg"
+);
 
 export default async function ArtikelIndexPage() {
   const articles = await getAllArticles();

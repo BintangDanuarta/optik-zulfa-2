@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/metadata";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "../../components/Header";
@@ -10,11 +11,12 @@ import { getFaqs } from "../../lib/site-store";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Paket Frame + Lensa Mulai Rp150.000",
-  description:
-    "Paket frame dan lensa mulai Rp150.000 dengan pemeriksaan mata gratis di Optik Zulfa 2, Sukasari, Serang Baru, Bekasi. Tersedia upgrade lensa Blueray, Photocromic, dan Bluecromic.",
-};
+export const metadata = pageMetadata(
+  "/promo-150rb",
+  "Paket Kacamata Mulai Rp150.000",
+  "Dapatkan bingkai dan lensa standar mulai Rp150.000 termasuk periksa mata gratis di Serang Baru, Bekasi. Bandingkan pilihan lensa dan harga paket.",
+  "/images/store/hero-etalase.webp"
+);
 
 export default async function Promo150Page() {
   const faqList = await getFaqs();

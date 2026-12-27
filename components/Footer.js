@@ -66,7 +66,7 @@ export default function Footer() {
               src="/images/logo-optik-zulfa-2-white.png"
               alt="Logo Optik Zulfa 2"
               width={142}
-              height={40}
+              height={23}
               className="footer-brand-logo"
             />
             <p>{storeInfo.address}</p>

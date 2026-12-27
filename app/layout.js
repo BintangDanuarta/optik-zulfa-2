@@ -1,10 +1,9 @@
 import { Plus_Jakarta_Sans } from "next/font/google";
 import AnalyticsScripts from "../components/AnalyticsScripts";
 import BackToTop from "../components/BackToTop";
-import SplashScreen from "../components/SplashScreen";
 import VisitTracker from "../components/VisitTracker";
 import { MotionProvider, ScrollProgressBar } from "../components/MotionPrimitives";
-import { faqs, storeInfo } from "../data/store";
+import { storeInfo } from "../data/store";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://optik-zulfa2.my.id";
@@ -28,50 +27,9 @@ export const metadata = {
       process.env.GOOGLE_SITE_VERIFICATION ||
       "uaW0kFBkWzMEWhZcsVNd58d8bMSeS5wgIdhP6mbBzqc",
   },
-  alternates: {
-    canonical: "/",
-  },
   title: {
-    default: "Optik Zulfa 2 Bekasi & Cikarang | Periksa Mata Gratis, Kacamata & Reimburse PT",
+    default: "Optik Zulfa 2 Bekasi",
     template: "%s | Optik Zulfa 2 Bekasi",
-  },
-  description:
-    "Optik Zulfa 2 di Jl. KH Mamun Nawawi (Cikarang-Cibarusah) KM03, Sukasari, Serang Baru, Bekasi. Periksa mata gratis, tes mata online, paket kacamata mulai Rp150.000, lensa Blueray, Photocromic, Bluecromic, dan klaim reimburse asuransi perusahaan.",
-  keywords: [
-    "optik bekasi",
-    "optik cikarang",
-    "optik serang baru",
-    "optik cibarusah",
-    "optik terdekat bekasi",
-    "optik zulfa 2",
-    "periksa mata gratis cikarang",
-    "kacamata bluecromic bekasi",
-    "klaim asuransi kacamata cikarang",
-    "toko kacamata cikarang cibarusah",
-  ],
-  openGraph: {
-    title: "Optik Zulfa 2 Bekasi & Cikarang | Periksa Mata Gratis & Paket Mulai Rp150rb",
-    description:
-      "Jelajahi ruang Optik Zulfa 2 dalam tur interaktif 3D, coba tes mata online, dan temukan koleksi bingkai harian serta lensa Bluecromic.",
-    locale: "id_ID",
-    type: "website",
-    url: "/",
-    siteName: "Optik Zulfa 2",
-    images: [
-      {
-        url: "/images/store/hero-etalase.webp",
-        width: 2740,
-        height: 1600,
-        alt: "Etalase bingkai kacamata Optik Zulfa 2 Jl. KH Mamun Nawawi KM03 Serang Baru Bekasi",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Optik Zulfa 2 Bekasi & Cikarang | Periksa Mata Gratis",
-    description:
-      "Periksa mata gratis, tes mata online, tur 3D toko, dan paket kacamata mulai Rp150.000 di Serang Baru, Bekasi.",
-    images: ["/images/store/hero-etalase.webp"],
   },
 };
 
@@ -138,18 +96,6 @@ const structuredData = [
       },
     ],
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  },
 ];
 
 export default function RootLayout({ children }) {
@@ -165,7 +111,6 @@ export default function RootLayout({ children }) {
         <AnalyticsScripts />
         <VisitTracker />
         <MotionProvider>
-          <SplashScreen />
           <ScrollProgressBar />
           {children}
           <BackToTop />

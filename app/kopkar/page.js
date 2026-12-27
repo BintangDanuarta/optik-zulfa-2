@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/metadata";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "../../components/Header";
@@ -10,11 +11,12 @@ import { getFaqs } from "../../lib/site-store";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Penawaran Kerja Sama Koperasi Karyawan (Kopkar)",
-  description:
-    "Penawaran awal Optik Zulfa 2 untuk Pengurus Koperasi Karyawan (Kopkar) di Bekasi dan Cikarang: layanan pemeriksaan mata, kunjungan bazaar, rujukan anggota ke toko, dan daftar harga khusus (nett) yang terbuka menyesuaikan ketentuan Koperasi.",
-};
+export const metadata = pageMetadata(
+  "/kopkar",
+  "Kerja Sama Koperasi Karyawan",
+  "Ajukan kerja sama koperasi karyawan di Bekasi dan Cikarang untuk pemeriksaan mata, bazar kacamata, dan harga khusus anggota.",
+  "/images/store/interior-wide.webp"
+);
 
 const PROPOSAL_PDF_URL = "/downloads/Proposal-Kerjasama-Kopkar-Optik-Zulfa-2.pdf";
 

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { quickWhatsApp, storeInfo } from "../data/store";
 import { trackEvent } from "../lib/tracking";
-import { BentoInteractiveCard, Reveal } from "./MotionPrimitives";
+import { BentoInteractiveCard, ParallaxPhoto, Reveal } from "./MotionPrimitives";
 
 export default function BentoHighlights() {
   return (
@@ -30,12 +30,14 @@ export default function BentoHighlights() {
                 </p>
               </div>
               <div className="bento-photo-inset">
-                <Image
-                  src="/images/store/etalase-utama.webp"
-                  alt="Koleksi etalase utama Optik Zulfa 2"
-                  fill
-                  sizes="(max-width: 959px) 90vw, 240px"
-                />
+                <ParallaxPhoto>
+                  <Image
+                    src="/images/store/etalase-utama.webp"
+                    alt="Koleksi etalase utama Optik Zulfa 2"
+                    fill
+                    sizes="(max-width: 959px) 90vw, 240px"
+                  />
+                </ParallaxPhoto>
               </div>
             </div>
             <div className="bento-actions">
@@ -56,12 +58,14 @@ export default function BentoHighlights() {
 
           <BentoInteractiveCard className="bento-obsidian bento-span-5" delay={0.08}>
             <div className="bento-bg-photo" aria-hidden="true">
-              <Image
-                src="/images/store/etalase-samping.webp"
-                alt=""
-                fill
-                sizes="(max-width: 959px) 90vw, 40vw"
-              />
+              <ParallaxPhoto reverse>
+                <Image
+                  src="/images/store/etalase-samping.webp"
+                  alt=""
+                  fill
+                  sizes="(max-width: 959px) 90vw, 40vw"
+                />
+              </ParallaxPhoto>
             </div>
             <div className="bento-body">
               <p className="bento-stat">Gratis</p>
@@ -122,12 +126,14 @@ export default function BentoHighlights() {
                 </p>
               </div>
               <div className="bento-photo-inset">
-                <Image
-                  src="/images/store/etalase-vertikal.webp"
-                  alt="Etalase vertikal 4 tingkat Optik Zulfa 2"
-                  fill
-                  sizes="(max-width: 959px) 90vw, 240px"
-                />
+                <ParallaxPhoto>
+                  <Image
+                    src="/images/store/etalase-vertikal.webp"
+                    alt="Etalase vertikal 4 tingkat Optik Zulfa 2"
+                    fill
+                    sizes="(max-width: 959px) 90vw, 240px"
+                  />
+                </ParallaxPhoto>
               </div>
             </div>
             <div className="bento-actions">

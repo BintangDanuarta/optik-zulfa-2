@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Reveal } from "./MotionPrimitives";
+import { ParallaxPhoto, Reveal } from "./MotionPrimitives";
 
 export default function ArticlesSection({ articles = [] }) {
   if (!Array.isArray(articles) || articles.length === 0) {
@@ -45,13 +45,15 @@ export default function ArticlesSection({ articles = [] }) {
         <Reveal delay={0.05}>
           <article className="article-lead-card">
             <Link href={`/artikel/${featured.slug}`} className="article-lead-media">
-              <Image
-                src={featured.coverImage}
-                alt={featured.coverAlt}
-                fill
-                sizes="(max-width: 959px) 94vw, 54vw"
-                style={{ objectPosition: featured.coverPosition || "center center" }}
-              />
+              <ParallaxPhoto>
+                <Image
+                  src={featured.coverImage}
+                  alt={featured.coverAlt}
+                  fill
+                  sizes="(max-width: 959px) 94vw, 54vw"
+                  style={{ objectPosition: featured.coverPosition || "center center" }}
+                />
+              </ParallaxPhoto>
             </Link>
 
             <div className="article-lead-body">
