@@ -4,22 +4,35 @@ import Footer from "../../components/Footer";
 import CatalogData from "../../components/CatalogData";
 import VisitInfo from "../../components/VisitInfo";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
-  title: "Koleksi Kacamata | Optik Zulfa 2",
-  description: "Telusuri koleksi kacamata optik, kacamata hitam, dan lensa Optik Zulfa 2.",
+  title: "Koleksi Bingkai & Paket Lensa",
+  description:
+    "Telusuri koleksi bingkai dan paket lensa Rp150.000 hingga Rp500.000 di Optik Zulfa 2, Serang Baru, Bekasi.",
 };
 
 export default function CollectionPage() {
   return (
     <>
-      <a href="#utama" className="skip-link">Lewati ke konten utama</a>
+      <a href="#utama" className="skip-link">
+        Lewati ke konten utama
+      </a>
       <Header />
       <main id="utama">
-        <div className="section collection-intro">
-          <Link className="text-link" href="/">Kembali ke beranda</Link>
-          <p className="eyebrow">KOLEKSI</p>
-          <h1>Mulai dari<br /><em>bentuk yang Anda suka.</em></h1>
-          <p>Telusuri koleksi kacamata berdasarkan nama, bentuk, atau kategori.</p>
+        <div className="subpage-hero">
+          <div className="container" style={{ display: "grid", gap: 14 }}>
+            <div>
+              <Link className="text-link" href="/">
+                Kembali ke beranda
+              </Link>
+            </div>
+            <h1>Bingkai harian &amp; lensa kerja.</h1>
+            <p style={{ color: "#4b5563", maxWidth: "52ch" }}>
+              Saring berdasarkan kategori atau cari bentuk bingkai, lalu klik kartu untuk melihat
+              detail dan mengecek ketersediaan.
+            </p>
+          </div>
         </div>
         <CatalogData fullPage />
         <VisitInfo />

@@ -1,25 +1,43 @@
 import Header from "../components/Header";
-import Footer from "../components/Footer";
 import Hero from "../components/Hero";
-import ChoosingGuide from "../components/ChoosingGuide";
-import PromoBanner from "../components/PromoBanner";
+import BentoHighlights from "../components/BentoHighlights";
+import StoreTour3D from "../components/StoreTour3D";
+import VisionScreening from "../components/VisionScreening";
+import InsuranceSection from "../components/InsuranceSection";
+import TestimonialsSection from "../components/TestimonialsSection";
 import CatalogData from "../components/CatalogData";
-import EyewearBrands from "../components/EyewearBrands";
+import ArticlesSection from "../components/ArticlesSection";
 import FAQ from "../components/FAQ";
 import VisitInfo from "../components/VisitInfo";
+import Footer from "../components/Footer";
+import { getAllArticles } from "../lib/articles";
+import { getFaqs, getTestimonials } from "../lib/site-store";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [testimonials, faqList, articles] = await Promise.all([
+    getTestimonials(),
+    getFaqs(),
+    getAllArticles(),
+  ]);
+
   return (
     <>
-      <a href="#utama" className="skip-link">Lewati ke konten utama</a>
+      <a href="#utama" className="skip-link">
+        Lewati ke konten utama
+      </a>
       <Header />
       <main id="utama">
         <Hero />
-        <PromoBanner />
-        <ChoosingGuide />
-        <EyewearBrands />
+        <BentoHighlights />
+        <StoreTour3D />
+        <VisionScreening />
+        <InsuranceSection />
+        <TestimonialsSection items={testimonials} />
         <CatalogData />
-        <FAQ />
+        <ArticlesSection articles={articles} />
+        <FAQ items={faqList} />
         <VisitInfo />
       </main>
       <Footer />

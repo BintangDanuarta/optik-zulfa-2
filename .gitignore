@@ -24,3 +24,6 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 *.pem
+
+# Raw design assets, excluded from the production site
+/public/images/aset optik/

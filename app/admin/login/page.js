@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { adminCookieName, verifySession } from "../../../lib/admin-auth";
 import AdminLogin from "../../../components/AdminLogin";
 
-export const metadata = { title: "Login Admin | Optik Zulfa 2", robots: { index: false, follow: false } };
+export const metadata = { title: "Login Admin", robots: { index: false, follow: false } };
 
 async function LoginGate() {
   await connection();

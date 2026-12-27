@@ -1,0 +1,177 @@
+{
+  "toko": "Optik Zulfa 2",
+  "lokasi": "Jl. KH Mamun Nawawi (Cikarang-Cibarusah) KM03, Sukasari, Serang Baru, Bekasi",
+  "room": {
+    "width": 4.9,
+    "depth": 5.0,
+    "height": 2.76,
+    "coordinateNote": "Pusat lantai (0, 0). Sesuai denah asli: Z negatif (atas) = Jendela Kaca & Pintu Masuk Kaca, Z positif (bawah) = koridor staf belakang & Kaca dinding belakang, X negatif (kiri) = Area Pribadi + Etalase Samping + Etalase Vertikal 4 Level Rak + Lembar Periksa, X positif (kanan) = Kaca kanan & Meja Periksa."
+  },
+  "fixtures": {
+    "sideShowcase": {
+      "id": "etalase-samping",
+      "x": -1.92,
+      "z": -0.72,
+      "width": 0.58,
+      "depth": 1.68,
+      "rows": 6,
+      "cols": 2
+    },
+    "verticalTower": {
+      "id": "etalase-vertikal",
+      "x": -1.86,
+      "z": 0.62,
+      "width": 0.72,
+      "depth": 0.72,
+      "shelves": 4,
+      "frameLevels": 3,
+      "rowsPerLevel": 3,
+      "colsPerLevel": 2
+    },
+    "mainShowcase": {
+      "id": "etalase-utama",
+      "x": -0.18,
+      "z": 0.66,
+      "width": 1.96,
+      "depth": 0.66,
+      "rows": 7,
+      "cols": 2
+    },
+    "examDesk": {
+      "id": "meja-periksa",
+      "x": 1.64,
+      "z": 0.68,
+      "width": 1.12,
+      "depth": 0.64
+    }
+  },
+  "spots": [
+    {
+      "id": "etalase-vertikal",
+      "code": "02",
+      "label": "Rak 4 Tingkat",
+      "title": "Etalase Samping & Rak 4 Tingkat",
+      "note": "Bingkai harian ringan hingga koleksi kerja di menara kaca 4 tingkat.",
+      "pin": [-1.45, 1.38, 0.56],
+      "inspectCamera": {
+        "eye": [0.68, 1.52, -0.72],
+        "aim": [-1.84, 1.05, 0.36],
+        "fov": 38
+      },
+      "ctaLabel": "Lihat Paket Mulai Rp150rb",
+      "ctaType": "promoPage"
+    },
+    {
+      "id": "etalase-utama",
+      "code": "03",
+      "label": "Etalase Utama",
+      "title": "Etalase Utama & Cermin Coba",
+      "note": "Jelajahi galeri bingkai pilihan yang tersedia langsung di etalase kami.",
+      "pin": [-0.18, 1.24, 0.66],
+      "inspectCamera": {
+        "eye": [-0.04, 1.52, -0.96],
+        "aim": [-0.14, 0.98, 0.7],
+        "fov": 36
+      },
+      "ctaLabel": "Buka Katalog Kacamata",
+      "ctaType": "catalog"
+    },
+    {
+      "id": "meja-periksa",
+      "code": "04",
+      "label": "Meja Periksa",
+      "title": "Meja Periksa & Reimburse PT",
+      "note": "Konsultasi ukuran minus/silinder gratis dan penyiapan berkas klaim kantor.",
+      "pin": [1.56, 1.26, 0.68],
+      "inspectCamera": {
+        "eye": [-0.22, 1.5, -0.68],
+        "aim": [1.52, 0.98, 0.72],
+        "fov": 36
+      },
+      "ctaLabel": "Jadwalkan Periksa Gratis",
+      "ctaType": "periksaGratis"
+    },
+    {
+      "id": "lembar-periksa",
+      "code": "04B",
+      "label": "Lembar Periksa",
+      "title": "Lembar Periksa Snellen",
+      "note": "Coba skrining ketajaman, kontras, silinder, dan warna langsung dari layar Anda.",
+      "pin": [-2.18, 2.06, 1.68],
+      "inspectCamera": {
+        "eye": [0.42, 1.56, 1.58],
+        "aim": [-2.28, 1.56, 1.68],
+        "fov": 38
+      },
+      "ctaLabel": "Mulai Tes Mata Online",
+      "ctaType": "visionTest"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "pintu-masuk",
+      "code": "01",
+      "shortLabel": "Pintu masuk",
+      "title": "Fasad & Pintu Masuk",
+      "summary": "Jl. KH Mamun Nawawi (Cikarang-Cibarusah) KM03, Sukasari, Serang Baru. Buka setiap hari pukul 09.00 - 21.00 WIB.",
+      "spotId": null,
+      "camera": {
+        "eye": [0.04, 1.82, -2.18],
+        "aim": [-0.06, 1.05, 0.88],
+        "fov": 48
+      }
+    },
+    {
+      "id": "etalase-vertikal",
+      "code": "02",
+      "shortLabel": "Rak 4 tingkat",
+      "title": "Etalase Samping & Rak 4 Tingkat",
+      "summary": "Bingkai harian dan koleksi warna tertata rapi di etalase samping biru serta menara kaca 4 tingkat di sisi dinding gorden.",
+      "spotId": "etalase-vertikal",
+      "camera": {
+        "eye": [0.88, 1.54, -1.08],
+        "aim": [-1.72, 1.04, 0.08],
+        "fov": 40
+      }
+    },
+    {
+      "id": "etalase-utama",
+      "code": "03",
+      "shortLabel": "Etalase utama",
+      "title": "Etalase Utama & Cermin Coba",
+      "summary": "Pilih bingkai langsung di depan cermin meja merah dan dua cermin dinding besar.",
+      "spotId": "etalase-utama",
+      "camera": {
+        "eye": [-0.06, 1.58, -1.28],
+        "aim": [-0.08, 1.12, 0.92],
+        "fov": 40
+      }
+    },
+    {
+      "id": "meja-periksa",
+      "code": "04",
+      "shortLabel": "Meja & lembar periksa",
+      "title": "Meja Periksa & Lembar Uji",
+      "summary": "Meja periksa lengkap dengan laptop, ruang staf belakang, serta papan uji Snellen (Lembar Periksa) di sisi kiri belakang.",
+      "spotId": "meja-periksa",
+      "camera": {
+        "eye": [-0.36, 1.54, -0.82],
+        "aim": [1.38, 1.04, 0.94],
+        "fov": 39
+      }
+    },
+    {
+      "id": "panorama",
+      "code": "05",
+      "shortLabel": "Ruang penuh",
+      "title": "Eksplorasi Ruang Penuh",
+      "summary": "Lihat seluruh tata letak sesuai denah asli, putar bebas ruangan, atau klik tanda + untuk membuka layanan tiap area.",
+      "spotId": null,
+      "camera": {
+        "eye": [3.35, 4.15, -3.6],
+        "aim": [-0.1, 0.68, 0.45],
+        "fov": 42
+      }
+    }
+  ]
+}

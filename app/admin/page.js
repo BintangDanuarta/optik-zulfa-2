@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { adminCookieName, verifySession } from "../../lib/admin-auth";
 import AdminDashboard from "../../components/AdminDashboard";
 
-export const metadata = { title: "Admin Katalog | Optik Zulfa 2", robots: { index: false, follow: false } };
+export const metadata = { title: "Admin Optik Zulfa 2", robots: { index: false, follow: false } };
 
 async function ProtectedAdmin() {
   await connection();
@@ -15,5 +15,15 @@ async function ProtectedAdmin() {
 }
 
 export default function AdminPage() {
-  return <Suspense fallback={<main className="admin-shell">Memeriksa sesi admin…</main>}><ProtectedAdmin /></Suspense>;
+  return (
+    <Suspense
+      fallback={
+        <main className="madmin-login-screen">
+          <div className="madmin-empty-card">Memeriksa sesi admin...</div>
+        </main>
+      }
+    >
+      <ProtectedAdmin />
+    </Suspense>
+  );
 }
